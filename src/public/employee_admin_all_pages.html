@@ -1,0 +1,512 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans)}
+.nav-tabs{display:flex;gap:4px;padding:12px 16px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);overflow-x:auto;flex-wrap:nowrap}
+.tab{padding:6px 14px;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--color-text-secondary);border:0.5px solid transparent}
+.tab.active{background:var(--color-background-primary);color:#3C3489;border-color:var(--color-border-secondary)}
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.shell{display:grid;grid-template-columns:200px 1fr;min-height:580px}
+.sidebar{background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column}
+.logo{padding:18px 16px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px}
+.logo-icon{width:26px;height:26px;background:#534AB7;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.sidelinks{padding:10px 8px;flex:1;display:flex;flex-direction:column;gap:2px}
+.slink{padding:6px 10px;border-radius:var(--border-radius-md);display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-secondary);cursor:pointer}
+.slink.active{background:#EEEDFE;color:#3C3489;font-weight:500}
+.sidebottom{padding:12px 16px;border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px}
+.avatar{width:28px;height:28px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#3C3489;flex-shrink:0}
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:14px 20px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.content{padding:20px;flex:1;overflow-y:auto}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-sub{font-size:10px;color:var(--color-text-secondary);margin-top:4px}
+.stat-sub.up{color:var(--color-text-success)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.card-sub{font-size:11px;color:var(--color-text-secondary);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{text-align:left;padding:8px 10px;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+.badge{font-size:10px;padding:2px 8px;border-radius:10px;display:inline-block}
+.badge-green{background:#EAF3DE;color:#27500A}
+.badge-amber{background:#FAEEDA;color:#633806}
+.badge-red{background:#FCEBEB;color:#791F1F}
+.badge-purple{background:#EEEDFE;color:#3C3489}
+.badge-blue{background:#E6F1FB;color:#0C447C}
+.btn-primary{padding:6px 14px;background:#534AB7;color:white;border:none;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer}
+.btn-ghost{padding:6px 12px;background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-secondary);cursor:pointer}
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filters input,.filters select{font-size:12px;padding:6px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:0.5px solid var(--color-border-tertiary);margin-top:4px}
+.pager-btns{display:flex;gap:4px}
+.pager-btn{padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:11px;color:var(--color-text-secondary);cursor:pointer;background:transparent}
+.pager-btn.active{background:#534AB7;color:white;border-color:#534AB7}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px;display:block}
+.form-input{width:100%;font-size:13px;padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:580px;background:var(--color-background-secondary);padding:24px}
+.auth-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:32px;width:100%;max-width:360px}
+.auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:24px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:16px 0}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-label{font-size:11px;color:var(--color-text-secondary);width:90px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+.log-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.log-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.donut-wrap{display:flex;align-items:center;gap:24px;margin-bottom:20px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--color-text-secondary);margin-bottom:6px}
+.legend-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+</style>
+
+<div class="app">
+<div class="nav-tabs">
+  <div class="tab active" onclick="showPage('login',this)">Login</div>
+  <div class="tab" onclick="showPage('register',this)">Register</div>
+  <div class="tab" onclick="showPage('employees',this)">Employees</div>
+  <div class="tab" onclick="showPage('analytics',this)">Analytics</div>
+  <div class="tab" onclick="showPage('add',this)">Add employee</div>
+  <div class="tab" onclick="showPage('logs',this)">Logs</div>
+</div>
+
+<div id="login" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="2" rx="1" fill="white"/><rect x="1" y="6.5" width="8" height="2" rx="1" fill="white"/><rect x="1" y="10" width="10" height="2" rx="1" fill="white"/></svg></div>
+        <span style="font-size:15px;font-weight:500;color:var(--color-text-primary)">AdminPanel</span>
+      </div>
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:17px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Welcome back</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">Sign in to your admin account</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" placeholder="admin@company.com"/>
+      </div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <label class="form-label" style="margin-bottom:0">Password</label>
+          <span style="font-size:11px;color:#534AB7;cursor:pointer">Forgot password?</span>
+        </div>
+        <input class="form-input" type="password" placeholder="••••••••"/>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <input type="checkbox" id="remember" style="width:14px;height:14px;accent-color:#534AB7"/>
+        <label for="remember" style="font-size:12px;color:var(--color-text-secondary)">Remember me for 30 days</label>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:9px;font-size:13px">Sign in</button>
+      <div class="divider"></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px">
+        <div style="flex:1;height:0.5px;background:var(--color-border-tertiary)"></div>
+        <span style="font-size:11px;color:var(--color-text-secondary)">or continue with</span>
+        <div style="flex:1;height:0.5px;background:var(--color-border-tertiary)"></div>
+      </div>
+      <button class="btn-ghost" style="width:100%;padding:8px;font-size:12px">Google SSO</button>
+      <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--color-text-secondary)">No account? <span style="color:#534AB7;cursor:pointer">Request access</span></div>
+      <div style="margin-top:20px;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:11px;color:var(--color-text-secondary)">
+        <div style="font-weight:500;color:var(--color-text-primary);margin-bottom:2px">Role-based access</div>
+        <div>Admin — full CRUD access</div>
+        <div>Viewer — read-only access</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card" style="max-width:420px">
+      <div class="auth-logo">
+        <div class="logo-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="2" rx="1" fill="white"/><rect x="1" y="6.5" width="8" height="2" rx="1" fill="white"/><rect x="1" y="10" width="10" height="2" rx="1" fill="white"/></svg></div>
+        <span style="font-size:15px;font-weight:500;color:var(--color-text-primary)">AdminPanel</span>
+      </div>
+      <div style="text-align:center;margin-bottom:22px">
+        <div style="font-size:17px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Create account</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">Register a new admin user</div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">First name</label>
+          <input class="form-input" placeholder="Jane"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last name</label>
+          <input class="form-input" placeholder="Cooper"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" placeholder="jane@company.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select class="form-input">
+          <option>Select role</option>
+          <option>Admin</option>
+          <option>Viewer</option>
+          <option>Manager</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" placeholder="Min 8 characters"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm password</label>
+          <input class="form-input" type="password" placeholder="••••••••"/>
+        </div>
+      </div>
+      <div style="padding:10px;background:#EEEDFE;border-radius:var(--border-radius-md);margin-bottom:14px">
+        <div style="font-size:11px;color:#3C3489;font-weight:500;margin-bottom:4px">Password requirements</div>
+        <div style="font-size:11px;color:#534AB7">8+ characters · 1 uppercase · 1 number · 1 special char</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:16px">
+        <input type="checkbox" style="width:14px;height:14px;margin-top:1px;accent-color:#534AB7"/>
+        <span style="font-size:12px;color:var(--color-text-secondary)">I agree to the <span style="color:#534AB7;cursor:pointer">terms of service</span> and <span style="color:#534AB7;cursor:pointer">privacy policy</span></span>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:9px;font-size:13px">Create account</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--color-text-secondary)">Already have an account? <span style="color:#534AB7;cursor:pointer">Sign in</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="employees" class="page">
+  <div class="shell">
+    <div class="sidebar">
+      <div class="logo"><div class="logo-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="2" rx="1" fill="white"/><rect x="1" y="6.5" width="8" height="2" rx="1" fill="white"/><rect x="1" y="10" width="10" height="2" rx="1" fill="white"/></svg></div><span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">AdminPanel</span></div>
+      <div class="sidelinks">
+        <div class="slink" onclick="showPage('login',null)">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/></svg>Dashboard
+        </div>
+        <div class="slink active">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 12c0-2.2 2.2-4 5-4s5 1.8 5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Employees
+        </div>
+        <div class="slink" onclick="showPage('analytics',document.querySelectorAll('.tab')[3])">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="1,10 4,6 7,8 10,3 13,5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="none"/></svg>Analytics
+        </div>
+        <div class="slink" onclick="showPage('add',document.querySelectorAll('.tab')[4])">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7h6M7 4v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Add employee
+        </div>
+        <div class="slink" onclick="showPage('logs',document.querySelectorAll('.tab')[5])">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 5h6M4 8h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Logs
+        </div>
+      </div>
+      <div class="sidebottom"><div class="avatar">AD</div><div><div style="font-size:11px;font-weight:500;color:var(--color-text-primary)">Admin User</div><div style="font-size:10px;color:var(--color-text-secondary)">Super Admin</div></div></div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Employees</div><div style="font-size:11px;color:var(--color-text-secondary)">248 total records</div></div>
+        <div style="display:flex;gap:8px"><button class="btn-ghost" style="font-size:11px">Export CSV</button><button class="btn-primary" onclick="showPage('add',document.querySelectorAll('.tab')[4])">+ Add employee</button></div>
+      </div>
+      <div class="content">
+        <div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="stat"><div class="stat-label">Total employees</div><div class="stat-val">248</div><div class="stat-sub up">+12 this month</div></div>
+          <div class="stat"><div class="stat-label">Active</div><div class="stat-val">214</div><div class="stat-sub">86% of total</div></div>
+          <div class="stat"><div class="stat-label">On leave / Inactive</div><div class="stat-val">34</div><div class="stat-sub">14% of total</div></div>
+        </div>
+        <div class="filters">
+          <input type="text" placeholder="Search by name..." style="flex:1;min-width:140px"/>
+          <select><option>All statuses</option><option>Active</option><option>On leave</option><option>Inactive</option></select>
+          <select><option>All salaries</option><option>Under $5k</option><option>$5k–$10k</option><option>Over $10k</option></select>
+          <select><option>Sort: Name A–Z</option><option>Salary high–low</option><option>Newest first</option></select>
+        </div>
+        <table>
+          <thead><tr><th style="width:36px"></th><th>Name</th><th style="width:50px">Age</th><th>Salary</th><th>Status</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+          <tbody id="emp-table2"></tbody>
+        </table>
+        <div class="pager">
+          <span style="font-size:11px;color:var(--color-text-secondary)">Showing 1–8 of 248</span>
+          <div class="pager-btns">
+            <div class="pager-btn">Prev</div>
+            <div class="pager-btn active">1</div>
+            <div class="pager-btn">2</div>
+            <div class="pager-btn">3</div>
+            <div class="pager-btn">Next</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="analytics" class="page">
+  <div class="shell">
+    <div class="sidebar">
+      <div class="logo"><div class="logo-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="2" rx="1" fill="white"/><rect x="1" y="6.5" width="8" height="2" rx="1" fill="white"/><rect x="1" y="10" width="10" height="2" rx="1" fill="white"/></svg></div><span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">AdminPanel</span></div>
+      <div class="sidelinks">
+        <div class="slink" onclick="showPage('employees',document.querySelectorAll('.tab')[2])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 12c0-2.2 2.2-4 5-4s5 1.8 5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Employees</div>
+        <div class="slink active"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="1,10 4,6 7,8 10,3 13,5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="none"/></svg>Analytics</div>
+        <div class="slink" onclick="showPage('add',document.querySelectorAll('.tab')[4])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7h6M7 4v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Add employee</div>
+        <div class="slink" onclick="showPage('logs',document.querySelectorAll('.tab')[5])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 5h6M4 8h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Logs</div>
+      </div>
+      <div class="sidebottom"><div class="avatar">AD</div><div><div style="font-size:11px;font-weight:500;color:var(--color-text-primary)">Admin User</div><div style="font-size:10px;color:var(--color-text-secondary)">Super Admin</div></div></div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Analytics</div><div style="font-size:11px;color:var(--color-text-secondary)">Salary & headcount insights</div></div>
+        <select style="font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)"><option>Last 6 months</option><option>Last 12 months</option><option>This year</option></select>
+      </div>
+      <div class="content">
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">Total payroll</div><div class="stat-val">$1.45M</div><div class="stat-sub up">+8.2% YoY</div></div>
+          <div class="stat"><div class="stat-label">Avg. salary</div><div class="stat-val">$5,840</div><div class="stat-sub">per month</div></div>
+          <div class="stat"><div class="stat-label">Highest paid</div><div class="stat-val">$18,000</div><div class="stat-sub">Tiger Nixon</div></div>
+          <div class="stat"><div class="stat-label">New hires (mo)</div><div class="stat-val">12</div><div class="stat-sub up">+4 vs last month</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="card">
+            <div class="card-title">Salary distribution</div>
+            <div class="card-sub">By range band</div>
+            <div id="salary-bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Status breakdown</div>
+            <div class="card-sub">Current workforce state</div>
+            <div class="donut-wrap">
+              <svg width="90" height="90" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="34" fill="none" stroke="#EEEDFE" stroke-width="14"/>
+                <circle cx="45" cy="45" r="34" fill="none" stroke="#534AB7" stroke-width="14" stroke-dasharray="183 31" stroke-dashoffset="0" stroke-linecap="butt" transform="rotate(-90 45 45)"/>
+                <circle cx="45" cy="45" r="34" fill="none" stroke="#EAF3DE" stroke-width="14" stroke-dasharray="16 198" stroke-dashoffset="-183" stroke-linecap="butt" transform="rotate(-90 45 45)"/>
+                <circle cx="45" cy="45" r="34" fill="none" stroke="#FCEBEB" stroke-width="14" stroke-dasharray="15 199" stroke-dashoffset="-199" stroke-linecap="butt" transform="rotate(-90 45 45)"/>
+                <text x="45" y="48" text-anchor="middle" font-size="13" font-weight="500" fill="var(--color-text-primary)">248</text>
+              </svg>
+              <div>
+                <div class="legend-item"><div class="legend-sq" style="background:#534AB7"></div>Active — 214 (86%)</div>
+                <div class="legend-item"><div class="legend-sq" style="background:#EAF3DE;border:1px solid #97C459"></div>On leave — 20 (8%)</div>
+                <div class="legend-item"><div class="legend-sq" style="background:#FCEBEB;border:1px solid #F09595"></div>Inactive — 14 (6%)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="card-title">Monthly headcount growth</div>
+          <div class="card-sub">Employees added per month</div>
+          <div style="display:flex;align-items:flex-end;gap:8px;height:80px;margin-top:8px" id="bar-chart"></div>
+          <div style="display:flex;gap:8px;margin-top:6px" id="bar-labels"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="add" class="page">
+  <div class="shell">
+    <div class="sidebar">
+      <div class="logo"><div class="logo-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="2" rx="1" fill="white"/><rect x="1" y="6.5" width="8" height="2" rx="1" fill="white"/><rect x="1" y="10" width="10" height="2" rx="1" fill="white"/></svg></div><span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">AdminPanel</span></div>
+      <div class="sidelinks">
+        <div class="slink" onclick="showPage('employees',document.querySelectorAll('.tab')[2])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 12c0-2.2 2.2-4 5-4s5 1.8 5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Employees</div>
+        <div class="slink" onclick="showPage('analytics',document.querySelectorAll('.tab')[3])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="1,10 4,6 7,8 10,3 13,5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="none"/></svg>Analytics</div>
+        <div class="slink active"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7h6M7 4v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Add employee</div>
+        <div class="slink" onclick="showPage('logs',document.querySelectorAll('.tab')[5])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 5h6M4 8h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Logs</div>
+      </div>
+      <div class="sidebottom"><div class="avatar">AD</div><div><div style="font-size:11px;font-weight:500;color:var(--color-text-primary)">Admin User</div><div style="font-size:10px;color:var(--color-text-secondary)">Super Admin</div></div></div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Add employee</div><div style="font-size:11px;color:var(--color-text-secondary)">Fill in the details below</div></div>
+        <button class="btn-ghost" onclick="showPage('employees',document.querySelectorAll('.tab')[2])">Cancel</button>
+      </div>
+      <div class="content" style="max-width:640px">
+        <div class="card">
+          <div class="card-title">Personal information</div>
+          <div class="card-sub">Basic employee details</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">First name</label><input class="form-input" placeholder="e.g. Jane"/></div>
+            <div class="form-group"><label class="form-label">Last name</label><input class="form-input" placeholder="e.g. Cooper"/></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Age</label><input class="form-input" type="number" placeholder="28"/></div>
+            <div class="form-group"><label class="form-label">Gender</label><select class="form-input"><option>Select</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="jane@company.com"/></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Role & compensation</div>
+          <div class="card-sub">Job details and salary</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Job title</label><input class="form-input" placeholder="e.g. Software Engineer"/></div>
+            <div class="form-group"><label class="form-label">Department</label><select class="form-input"><option>Select dept</option><option>Engineering</option><option>Design</option><option>Marketing</option><option>HR</option><option>Finance</option></select></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Monthly salary ($)</label><input class="form-input" type="number" placeholder="5000"/></div>
+            <div class="form-group"><label class="form-label">Status</label><select class="form-input"><option>Active</option><option>On leave</option><option>Inactive</option></select></div>
+          </div>
+          <div class="form-group"><label class="form-label">Start date</label><input class="form-input" type="date"/></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Access & permissions</div>
+          <div class="card-sub">System role for this employee</div>
+          <div class="form-group"><label class="form-label">System role</label>
+            <select class="form-input"><option>Viewer — read only</option><option>Manager — limited edit</option><option>Admin — full access</option></select>
+          </div>
+          <div style="padding:10px;background:#EEEDFE;border-radius:var(--border-radius-md);font-size:11px;color:#3C3489">
+            <span style="font-weight:500">Viewer</span> can browse employee data but cannot edit, add, or delete records.
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-primary" style="flex:1;padding:10px;font-size:13px">Save employee</button>
+          <button class="btn-ghost" style="padding:10px 20px">Reset form</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="logs" class="page">
+  <div class="shell">
+    <div class="sidebar">
+      <div class="logo"><div class="logo-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="2" rx="1" fill="white"/><rect x="1" y="6.5" width="8" height="2" rx="1" fill="white"/><rect x="1" y="10" width="10" height="2" rx="1" fill="white"/></svg></div><span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">AdminPanel</span></div>
+      <div class="sidelinks">
+        <div class="slink" onclick="showPage('employees',document.querySelectorAll('.tab')[2])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 12c0-2.2 2.2-4 5-4s5 1.8 5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Employees</div>
+        <div class="slink" onclick="showPage('analytics',document.querySelectorAll('.tab')[3])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><polyline points="1,10 4,6 7,8 10,3 13,5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="none"/></svg>Analytics</div>
+        <div class="slink" onclick="showPage('add',document.querySelectorAll('.tab')[4])"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7h6M7 4v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Add employee</div>
+        <div class="slink active"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 5h6M4 8h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Logs</div>
+      </div>
+      <div class="sidebottom"><div class="avatar">AD</div><div><div style="font-size:11px;font-weight:500;color:var(--color-text-primary)">Admin User</div><div style="font-size:10px;color:var(--color-text-secondary)">Super Admin</div></div></div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Activity logs</div><div style="font-size:11px;color:var(--color-text-secondary)">All admin actions tracked here</div></div>
+        <div style="display:flex;gap:8px">
+          <select style="font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)"><option>All actions</option><option>Added</option><option>Edited</option><option>Deleted</option><option>Exported</option></select>
+          <button class="btn-ghost" style="font-size:11px">Clear logs</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stat-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">
+          <div class="stat"><div class="stat-label">Total actions</div><div class="stat-val">1,284</div><div class="stat-sub">all time</div></div>
+          <div class="stat"><div class="stat-label">Added</div><div class="stat-val">248</div><div class="stat-sub up">employees</div></div>
+          <div class="stat"><div class="stat-label">Edited</div><div class="stat-val">831</div><div class="stat-sub">records changed</div></div>
+          <div class="stat"><div class="stat-label">Deleted</div><div class="stat-val">32</div><div class="stat-sub" style="color:var(--color-text-danger)">records removed</div></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div><div class="card-title" style="margin-bottom:0">Recent activity</div></div>
+            <input type="text" placeholder="Filter logs..." style="font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);width:160px"/>
+          </div>
+          <div id="log-rows"></div>
+          <div class="pager" style="margin-top:8px">
+            <span style="font-size:11px;color:var(--color-text-secondary)">Showing 1–10 of 1,284 logs</span>
+            <div class="pager-btns">
+              <div class="pager-btn">Prev</div>
+              <div class="pager-btn active">1</div>
+              <div class="pager-btn">2</div>
+              <div class="pager-btn">3</div>
+              <div class="pager-btn">Next</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function showPage(id, tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (tab) tab.classList.add('active');
+}
+
+const emps = [
+  {name:"Tiger Nixon",age:61,salary:320800,status:"Active"},
+  {name:"Garrett Winters",age:63,salary:170750,status:"Active"},
+  {name:"Ashton Cox",age:66,salary:86000,status:"On leave"},
+  {name:"Cedric Kelly",age:22,salary:433060,status:"Active"},
+  {name:"Airi Satou",age:33,salary:162700,status:"Active"},
+  {name:"Brielle Williamson",age:61,salary:372000,status:"Inactive"},
+  {name:"Herrod Chandler",age:59,salary:137500,status:"Active"},
+  {name:"Rhona Davidson",age:55,salary:327900,status:"Active"},
+];
+const bgC=["#EEEDFE","#E1F5EE","#FAECE7","#E6F1FB"];
+const txC=["#3C3489","#085041","#712B13","#0C447C"];
+function initials(n){return n.split(" ").map(w=>w[0]).join("").slice(0,2)}
+function statusBadge(s){
+  if(s==="Active") return '<span class="badge badge-green">Active</span>';
+  if(s==="On leave") return '<span class="badge badge-amber">On leave</span>';
+  return '<span class="badge badge-red">Inactive</span>';
+}
+const tb=document.getElementById("emp-table2");
+emps.forEach((e,i)=>{
+  const sc=bgC[i%bgC.length],tc=txC[i%txC.length];
+  tb.innerHTML+=`<tr>
+    <td><div style="width:26px;height:26px;border-radius:50%;background:${sc};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:${tc}">${initials(e.name)}</div></td>
+    <td style="font-weight:500">${e.name}</td>
+    <td style="color:var(--color-text-secondary)">${e.age}</td>
+    <td>$${e.salary.toLocaleString()}</td>
+    <td>${statusBadge(e.status)}</td>
+    <td style="text-align:right"><span style="color:#534AB7;cursor:pointer;margin-right:8px;font-size:11px">Edit</span><span style="color:var(--color-text-danger);cursor:pointer;font-size:11px">Delete</span></td>
+  </tr>`;
+});
+
+const salaryBands=[
+  {label:"Under $3k",pct:18,color:"#AFA9EC"},
+  {label:"$3k–$6k",pct:42,color:"#534AB7"},
+  {label:"$6k–$10k",pct:28,color:"#7F77DD"},
+  {label:"Over $10k",pct:12,color:"#3C3489"},
+];
+const sb=document.getElementById("salary-bars");
+salaryBands.forEach(b=>{
+  sb.innerHTML+=`<div class="bar-row">
+    <span class="bar-label">${b.label}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%;background:${b.color}"></div></div>
+    <span style="font-size:11px;color:var(--color-text-secondary);width:32px">${b.pct}%</span>
+  </div>`;
+});
+
+const months=["Nov","Dec","Jan","Feb","Mar","Apr"];
+const counts=[8,11,7,14,10,12];
+const bc=document.getElementById("bar-chart");
+const bl=document.getElementById("bar-labels");
+const mx=Math.max(...counts);
+months.forEach((m,i)=>{
+  const h=Math.round((counts[i]/mx)*70);
+  bc.innerHTML+=`<div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px">
+    <span style="font-size:10px;color:var(--color-text-secondary)">${counts[i]}</span>
+    <div style="width:100%;height:${h}px;background:${i===5?'#534AB7':'#EEEDFE'};border-radius:3px 3px 0 0"></div>
+  </div>`;
+  bl.innerHTML+=`<span style="flex:1;text-align:center;font-size:10px;color:var(--color-text-secondary)">${m}</span>`;
+});
+
+const logs=[
+  {action:"Deleted employee",subject:"Paul Byrd",by:"Admin",time:"2 min ago",type:"danger"},
+  {action:"Added employee",subject:"Suki Burks",by:"Admin",time:"18 min ago",type:"success"},
+  {action:"Edited salary",subject:"Tiger Nixon — $320,800 → $340,000",by:"Admin",time:"1 hr ago",type:"info"},
+  {action:"Exported CSV",subject:"All 248 employees",by:"Admin",time:"3 hr ago",type:"neutral"},
+  {action:"Added employee",subject:"Bruno Nash",by:"Admin",time:"Yesterday, 4:22 PM",type:"success"},
+  {action:"Edited status",subject:"Ashton Cox — Active → On leave",by:"Manager",time:"Yesterday, 2:10 PM",type:"info"},
+  {action:"Deleted employee",subject:"Unity Butler",by:"Admin",time:"2 days ago",type:"danger"},
+  {action:"Edited role",subject:"Jenette Caldwell — Viewer → Manager",by:"Admin",time:"2 days ago",type:"info"},
+  {action:"Added employee",subject:"Colleen Hurst",by:"Manager",time:"3 days ago",type:"success"},
+  {action:"Exported CSV",subject:"Salary > $10,000 filter",by:"Admin",time:"4 days ago",type:"neutral"},
+];
+const dotC={danger:"#E24B4A",success:"#639922",info:"#378ADD",neutral:"#888780"};
+const tagMap={danger:['badge-red','Deleted'],success:['badge-green','Added'],info:['badge-blue','Edited'],neutral:['badge','Exported']};
+const lr=document.getElementById("log-rows");
+logs.forEach(l=>{
+  const[cls,label]=tagMap[l.type];
+  lr.innerHTML+=`<div class="log-row">
+    <div class="log-dot" style="background:${dotC[l.type]}"></div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+        <span class="badge ${cls}" style="font-size:10px">${label}</span>
+        <span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">${l.action}</span>
+      </div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">${l.subject}</div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <div style="font-size:10px;color:var(--color-text-secondary)">${l.time}</div>
+      <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px">by ${l.by}</div>
+    </div>
+  </div>`;
+});
+</script>
