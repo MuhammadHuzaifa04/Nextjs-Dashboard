@@ -3,7 +3,41 @@
 import { useEffect, useState } from "react";
 import { Employee, seedEmployees } from "./employeeData";
 
-const API_URL = "/api/employees";
+const DUMMY_USERS_API = "https://dummyjson.com/users";
+
+type DummyJsonUser = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    age: number;
+    image?: string;
+};
+
+type DummyJsonUsersResponse = {
+    users: DummyJsonUser[];
+};
+
+function deriveStatus(user: DummyJsonUser): Employee["status"] {
+    if (user.age >= 60) return "On leave";
+    if (user.id % 7 === 0) return "Inactive";
+    return "Active";
+}
+
+function deriveSalary(user: DummyJsonUser): string {
+    const salary = 50000 + user.age * 2200 + user.id * 350;
+    return String(salary);
+}
+
+function mapDummyUserToEmployee(user: DummyJsonUser): Employee {
+    return {
+        id: user.id,
+        employee_name: `${user.firstName} ${user.lastName}`,
+        employee_salary: deriveSalary(user),
+        employee_age: String(user.age),
+        profile_image: user.image ?? "",
+        status: deriveStatus(user),
+    };
+}
 
 export function useEmployees() {
     const [employees, setEmployees] = useState<Employee[]>(seedEmployees);
@@ -12,35 +46,32 @@ export function useEmployees() {
 
     const fetchEmployees = async () => {
         try {
-            console.log("Fetching employees from API...");
-            const response = await fetch(API_URL, {
-                method: 'GET',
+            const response = await fetch(`${DUMMY_USERS_API}?limit=100`, {
+                method: "GET",
                 headers: {
-                    'Content-Type': 'application/json',
+                    "Content-Type": "application/json",
                 },
             });
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            const data = await response.json();
-            console.log("API response:", data);
-            if (data.data && Array.isArray(data.data)) {
-                const apiEmployees: Employee[] = data.data.map((emp: { id: number; employee_name: string; employee_salary: string; employee_age: string; profile_image?: string }) => ({
-                    id: emp.id,
-                    employee_name: emp.employee_name,
-                    employee_salary: emp.employee_salary,
-                    employee_age: emp.employee_age,
-                    profile_image: emp.profile_image || "",
-                    status: "Active" as const, // Default status
-                }));
+
+            const data = (await response.json()) as DummyJsonUsersResponse;
+
+            if (Array.isArray(data.users)) {
+                const apiEmployees = data.users.map(mapDummyUserToEmployee);
                 setEmployees(apiEmployees);
-                console.log("Loaded employees from API:", apiEmployees.length);
+                setError(null);
             } else {
                 throw new Error("Invalid API response structure");
             }
         } catch (err) {
-            console.error("Failed to fetch from API:", err);
-            setError(err instanceof Error ? err.message : "Unknown error");
             // Fallback to seed data
             setEmployees(seedEmployees);
+            // If local fallback data is available, keep the page usable instead of showing a hard error state.
+            if (seedEmployees.length > 0) {
+                setError(null);
+            } else {
+                setError(err instanceof Error ? err.message : "Unknown error");
+            }
         } finally {
             setLoading(false);
         }
@@ -52,28 +83,35 @@ export function useEmployees() {
 
     const addEmployee = async (newEmployee: Omit<Employee, 'id' | 'profile_image'>) => {
         try {
-            const response = await fetch(API_URL, {
-                method: 'POST',
+            const [firstName, ...rest] = newEmployee.employee_name.trim().split(" ");
+            const lastName = rest.join(" ") || "Employee";
+
+            const response = await fetch(`${DUMMY_USERS_API}/add`, {
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
+                    "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    employee_name: newEmployee.employee_name,
-                    employee_salary: newEmployee.employee_salary,
-                    employee_age: newEmployee.employee_age,
+                    firstName,
+                    lastName,
+                    age: Number(newEmployee.employee_age),
                 }),
             });
+
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            const data = await response.json();
-            console.log("Add employee response:", data);
-            if (data.data) {
-                // Add to local state
-                setEmployees((prev) => [data.data, ...prev]);
-            } else {
-                throw new Error("Invalid add response");
-            }
-        } catch (err) {
-            console.error("Failed to add employee:", err);
+
+            const createdUser = (await response.json()) as Partial<DummyJsonUser>;
+            const newEmployeeFromApi: Employee = {
+                id: typeof createdUser.id === "number" ? createdUser.id : Date.now(),
+                employee_name: `${createdUser.firstName ?? firstName} ${createdUser.lastName ?? lastName}`.trim(),
+                employee_salary: newEmployee.employee_salary,
+                employee_age: String(createdUser.age ?? newEmployee.employee_age),
+                profile_image: createdUser.image ?? "",
+                status: newEmployee.status,
+            };
+
+            setEmployees((prev) => [newEmployeeFromApi, ...prev]);
+        } catch {
             // Fallback: add locally
             const localEmployee: Employee = {
                 id: Date.now(), // Temporary ID
@@ -86,18 +124,16 @@ export function useEmployees() {
 
     const deleteEmployee = async (id: number) => {
         try {
-            // Note: The dummy API may not support DELETE, so this might fail
-            const response = await fetch(`${API_URL}/${id}`, {
-                method: 'DELETE',
+            const response = await fetch(`${DUMMY_USERS_API}/${id}`, {
+                method: "DELETE",
                 headers: {
-                    'Content-Type': 'application/json',
+                    "Content-Type": "application/json",
                 },
             });
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
             // Remove from local state
             setEmployees((prev) => prev.filter(e => e.id !== id));
-        } catch (err) {
-            console.error("Failed to delete from API:", err);
+        } catch {
             // Fallback: delete locally
             setEmployees((prev) => prev.filter(e => e.id !== id));
         }
