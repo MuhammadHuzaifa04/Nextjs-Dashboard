@@ -22,14 +22,8 @@ export default function EditEmployeePage() {
     }
   }, [router, sessionUser]);
 
-  useEffect(() => {
-    if (employees.length > 0) {
-      const employee = employees.find(e => e.id === employeeId);
-      if (employee) {
-        setForm(employee);
-      }
-    }
-  }, [employees, employeeId]);
+  const employee = employees.find(e => e.id === employeeId);
+  const effectiveForm = form ?? employee ?? null;
 
   if (typeof window !== 'undefined' && !sessionUser) {
     return (
@@ -43,7 +37,7 @@ export default function EditEmployeePage() {
     );
   }
 
-  if (!form) {
+  if (!effectiveForm) {
     return (
       <AdminShell
         title="Edit employee"
@@ -63,19 +57,22 @@ export default function EditEmployeePage() {
   }
 
   const handleChange = (field: string, value: string) => {
-    setForm(prev => (prev ? { ...prev, [field]: value } : null));
+    setForm(prev => ({ ...(prev ?? effectiveForm), [field]: value }));
   };
 
   const validate = () => {
     if (
-      !form?.employee_name?.trim() ||
-      !form?.employee_age?.trim() ||
-      !form?.employee_salary?.trim()
+      !effectiveForm.employee_name?.trim() ||
+      !effectiveForm.employee_age?.trim() ||
+      !effectiveForm.employee_salary?.trim()
     ) {
       alert('Please fill required fields (name, age, salary).');
       return false;
     }
-    if (Number(form?.employee_age) <= 0 || Number(form?.employee_salary) <= 0) {
+    if (
+      Number(effectiveForm.employee_age) <= 0 ||
+      Number(effectiveForm.employee_salary) <= 0
+    ) {
       alert('Age and salary must be positive numbers.');
       return false;
     }
@@ -83,16 +80,15 @@ export default function EditEmployeePage() {
   };
 
   const handleSave = async () => {
-    if (!validate() || !form) return;
+    if (!validate() || !effectiveForm) return;
 
-    await updateEmployee(employeeId, form);
+    await updateEmployee(employeeId, effectiveForm);
     router.push('/employees');
   };
 
-  const [firstName, ...lastNameParts] = form.employee_name?.split(' ') || [
-    '',
-    '',
-  ];
+  const [firstName, ...lastNameParts] = effectiveForm.employee_name?.split(
+    ' '
+  ) || ['', ''];
   const lastName = lastNameParts.join(' ');
 
   return (
@@ -148,7 +144,7 @@ export default function EditEmployeePage() {
               <input
                 className="form-input"
                 type="number"
-                value={form.employee_age}
+                value={effectiveForm.employee_age}
                 onChange={e => handleChange('employee_age', e.target.value)}
                 placeholder="28"
               />
@@ -158,7 +154,7 @@ export default function EditEmployeePage() {
               <input
                 className="form-input"
                 type="email"
-                value={form.employee_email || ''}
+                value={effectiveForm.employee_email || ''}
                 onChange={e => handleChange('employee_email', e.target.value)}
                 placeholder="jane@company.com"
               />
@@ -168,7 +164,7 @@ export default function EditEmployeePage() {
             <label className="form-label">Phone</label>
             <input
               className="form-input"
-              value={form.employee_phone || ''}
+              value={effectiveForm.employee_phone || ''}
               onChange={e => handleChange('employee_phone', e.target.value)}
               placeholder="(555) 555-5555"
             />
@@ -183,7 +179,7 @@ export default function EditEmployeePage() {
               <label className="form-label">Role</label>
               <input
                 className="form-input"
-                value={form.employee_role || ''}
+                value={effectiveForm.employee_role || ''}
                 onChange={e => handleChange('employee_role', e.target.value)}
                 placeholder="Product manager"
               />
@@ -192,7 +188,7 @@ export default function EditEmployeePage() {
               <label className="form-label">Department</label>
               <input
                 className="form-input"
-                value={form.employee_department || ''}
+                value={effectiveForm.employee_department || ''}
                 onChange={e =>
                   handleChange('employee_department', e.target.value)
                 }
@@ -206,7 +202,7 @@ export default function EditEmployeePage() {
               <input
                 className="form-input"
                 type="number"
-                value={form.employee_salary}
+                value={effectiveForm.employee_salary}
                 onChange={e => handleChange('employee_salary', e.target.value)}
                 placeholder="$5,000"
               />
@@ -215,7 +211,7 @@ export default function EditEmployeePage() {
               <label className="form-label">Status</label>
               <select
                 className="form-input"
-                value={form.status || 'Active'}
+                value={effectiveForm.status || 'Active'}
                 onChange={e => handleChange('status', e.target.value)}
               >
                 <option>Active</option>
@@ -229,7 +225,7 @@ export default function EditEmployeePage() {
             <input
               className="form-input"
               type="date"
-              value={form.employee_start_date || ''}
+              value={effectiveForm.employee_start_date || ''}
               onChange={e =>
                 handleChange('employee_start_date', e.target.value)
               }

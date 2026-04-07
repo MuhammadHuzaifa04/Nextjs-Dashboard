@@ -71,10 +71,6 @@ export default function AnalyticsPage() {
     )[0];
   }, [employees]);
 
-  const activeEmployees = employees.filter(
-    employee => employee.status === 'Active'
-  ).length;
-
   const salaryBands = useMemo(() => {
     const bands = [
       { label: 'Under $5k', count: 0, color: '#AFA9EC' },

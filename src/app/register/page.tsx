@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ensureSeedUser, registerUser } from '@/lib/auth';
+import { registerUser } from '@/lib/auth';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -15,10 +15,6 @@ export default function RegisterPage() {
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    void ensureSeedUser();
-  }, []);
 
   const validate = () => {
     const safeFirstName = firstName.trim();

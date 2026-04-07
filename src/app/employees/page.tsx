@@ -32,7 +32,6 @@ export default function EmployeesPage() {
   const [sortBy, setSortBy] = useState<'Name' | 'Salary' | 'Age'>('Name');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(1);
-  const [mounted, setMounted] = useState(false);
   const pageSize = 8;
 
   useEffect(() => {
@@ -41,7 +40,6 @@ export default function EmployeesPage() {
     if (!savedUser) {
       router.replace('/login');
     }
-    setMounted(true);
   }, [router]);
 
   const filtered = useMemo(() => {
@@ -79,12 +77,6 @@ export default function EmployeesPage() {
     ? `${sessionUser.firstName} ${sessionUser.lastName}`
     : 'Unknown';
 
-  if (!mounted)
-    return (
-      <AdminShell title="Employees" subtitle="Loading...">
-        <div>Loading employees...</div>
-      </AdminShell>
-    );
   if (loading)
     return (
       <AdminShell title="Employees" subtitle="Loading...">

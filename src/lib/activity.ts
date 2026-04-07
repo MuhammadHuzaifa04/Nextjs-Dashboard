@@ -22,93 +22,79 @@ export type ActivityLogInput = Omit<ActivityLog, 'id' | 'timestamp'> & {
   timestamp?: number;
 };
 
-const ACTIVITY_LOGS_KEY = 'admin-dashboard-activity-logs';
-const MAX_LOGS = 250;
+const ACTIVITY_UPDATED_EVENT = 'activity-logs-updated';
 
 function now() {
   return Date.now();
 }
 
-function createLogId() {
-  return `log_${now()}_${Math.random().toString(36).slice(2, 8)}`;
+function notifyActivityLogChange() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(ACTIVITY_UPDATED_EVENT));
 }
 
-function normalizeLog(entry: unknown): ActivityLog | null {
-  if (!entry || typeof entry !== 'object') return null;
-  const candidate = entry as Partial<ActivityLog>;
-
-  if (
-    typeof candidate.id !== 'string' ||
-    typeof candidate.action !== 'string' ||
-    typeof candidate.subject !== 'string' ||
-    typeof candidate.by !== 'string' ||
-    typeof candidate.type !== 'string' ||
-    typeof candidate.timestamp !== 'number'
-  ) {
-    return null;
-  }
-
-  return {
-    id: candidate.id,
-    action: candidate.action,
-    subject: candidate.subject,
-    by: candidate.by,
-    type: candidate.type as ActivityLogType,
-    timestamp: candidate.timestamp,
-  };
-}
-
-export function getActivityLogs(): ActivityLog[] {
-  if (typeof window === 'undefined') return [];
+export async function getActivityLogs(): Promise<ActivityLog[]> {
   try {
-    const raw = localStorage.getItem(ACTIVITY_LOGS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map(normalizeLog)
-      .filter((entry): entry is ActivityLog => Boolean(entry))
-      .sort((a, b) => b.timestamp - a.timestamp);
+    const response = await fetch('/api/activity-logs', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    const data = (await response.json()) as {
+      logs?: ActivityLog[];
+      message?: string;
+    };
+
+    if (!response.ok) {
+      throw new Error(data.message || `HTTP error! status: ${response.status}`);
+    }
+
+    return Array.isArray(data.logs) ? data.logs : [];
   } catch {
     return [];
   }
 }
 
-function saveActivityLogs(logs: ActivityLog[]) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(
-    ACTIVITY_LOGS_KEY,
-    JSON.stringify(logs.slice(0, MAX_LOGS))
-  );
+export async function appendActivityLog(entry: ActivityLogInput) {
+  try {
+    const response = await fetch('/api/activity-logs', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(entry),
+    });
+
+    const data = (await response.json()) as {
+      log?: ActivityLog;
+      message?: string;
+    };
+
+    if (!response.ok || !data.log) {
+      return null;
+    }
+
+    notifyActivityLogChange();
+    return data.log;
+  } catch {
+    return null;
+  }
 }
 
-function notifyActivityLogChange() {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new Event('activity-logs-updated'));
-}
-
-export function appendActivityLog(entry: ActivityLogInput) {
-  if (typeof window === 'undefined') return null;
-
-  const log: ActivityLog = {
-    id: createLogId(),
-    action: entry.action.trim(),
-    subject: entry.subject.trim(),
-    by: entry.by.trim(),
-    type: entry.type,
-    timestamp: entry.timestamp ?? now(),
-  };
-
-  const next = [log, ...getActivityLogs()];
-  saveActivityLogs(next);
-  notifyActivityLogChange();
-  return log;
-}
-
-export function clearActivityLogs() {
-  if (typeof window === 'undefined') return;
-  localStorage.removeItem(ACTIVITY_LOGS_KEY);
-  notifyActivityLogChange();
+export async function clearActivityLogs() {
+  try {
+    await fetch('/api/activity-logs', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    notifyActivityLogChange();
+  } catch {
+    // No-op: UI can still continue without hard failure.
+  }
 }
 
 export function formatActivityTime(timestamp: number) {
@@ -133,26 +119,26 @@ export function useActivityLogs() {
   const [logs, setLogs] = useState<ActivityLog[]>([]);
 
   useEffect(() => {
-    const sync = () => setLogs(getActivityLogs());
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === ACTIVITY_LOGS_KEY || event.key === null) {
-        sync();
-      }
+    const sync = async () => {
+      const nextLogs = await getActivityLogs();
+      setLogs(nextLogs);
     };
 
-    sync();
-    window.addEventListener('storage', handleStorage);
-    window.addEventListener('activity-logs-updated', sync);
+    const onUpdated = () => {
+      void sync();
+    };
+
+    void sync();
+    window.addEventListener(ACTIVITY_UPDATED_EVENT, onUpdated);
 
     return () => {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('activity-logs-updated', sync);
+      window.removeEventListener(ACTIVITY_UPDATED_EVENT, onUpdated);
     };
   }, []);
 
   return {
     logs,
-    refresh: () => setLogs(getActivityLogs()),
+    refresh: async () => setLogs(await getActivityLogs()),
     appendActivityLog,
     clearActivityLogs,
   };
